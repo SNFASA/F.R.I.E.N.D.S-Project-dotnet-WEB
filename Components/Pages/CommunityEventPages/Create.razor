@@ -1,0 +1,72 @@
+@page "/communityevents/create"
+@using Microsoft.EntityFrameworkCore
+@using FriendsWebApp.Models
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create Community Event</PageTitle>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-lg border-0 rounded-lg">
+
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h3 class="mb-0 fw-bold">
+                    <span class="bi bi-calendar-plus-fill me-2" aria-hidden="true"></span>
+                    New Community Event
+                </h3>
+            </div>
+
+            <div class="card-body p-4 bg-light">
+                <EditForm method="post" Model="CommunityEvent" OnValidSubmit="AddCommunityEvent" FormName="create" Enhance>
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="text-danger" role="alert" />
+
+                    <div class="mb-3">
+                        <label for="eventname" class="form-label fw-bold text-secondary">Event Name</label>
+                        <InputText id="eventname" @bind-Value="CommunityEvent.EventName" class="form-control form-control-lg shadow-sm" placeholder="e.g. Central Perk Coffee Tasting" />
+                        <ValidationMessage For="() => CommunityEvent.EventName" class="text-danger" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="eventdate" class="form-label fw-bold text-secondary">Event Date</label>
+                        <InputDate id="eventdate" @bind-Value="CommunityEvent.EventDate" class="form-control form-control-lg shadow-sm" />
+                        <ValidationMessage For="() => CommunityEvent.EventDate" class="text-danger" />
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm">
+                            <span class="bi bi-save2-fill me-2" aria-hidden="true"></span> Create Event
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+
+            <div class="card-footer text-center py-3 bg-white border-0">
+                <a href="/communityevents" class="text-decoration-none text-muted">
+                    <span class="bi bi-arrow-left-circle me-1" aria-hidden="true"></span> Back to List
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private CommunityEvent CommunityEvent { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        // This makes the calendar start on Today!
+        CommunityEvent ??= new() { EventDate = DateTime.Today };
+    }
+
+    private async Task AddCommunityEvent()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.CommunityEvents.Add(CommunityEvent);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/communityevents");
+    }
+}

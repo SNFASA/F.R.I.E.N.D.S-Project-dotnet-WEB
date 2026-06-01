@@ -1,0 +1,42 @@
+@page "/discussionboards"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using FriendsWebApp.Models
+
+@implements IAsyncDisposable
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+
+<PageTitle>Discussion Board</PageTitle>
+
+<div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+        <h3 class="mb-0 fw-bold"><span class="bi bi-chat-dots-fill me-2"></span> Discussion Board</h3>
+        <a class="btn btn-info text-white fw-bold shadow-sm" href="discussionboards/create">
+            <span class="bi bi-plus-circle me-1"></span> New Topic
+        </a>
+    </div>
+    <div class="card-body p-4 bg-light">
+        <div class="table-responsive bg-white shadow-sm rounded-3 p-3">
+            <QuickGrid Class="table table-hover table-bordered mb-0" Items="context.DiscussionBoards">
+                <PropertyColumn Property="discussionboard => discussionboard.Topic" Title="Topic" />
+                <PropertyColumn Property="discussionboard => discussionboard.Message" Title="Message" />
+                <TemplateColumn Context="discussionboard" Title="Actions">
+                    <a class="btn btn-sm btn-outline-primary me-1" href="@($"discussionboards/edit?id={discussionboard.Id}")"><span class="bi bi-pencil-square"></span> Edit</a>
+                    <a class="btn btn-sm btn-outline-info me-1" href="@($"discussionboards/details?id={discussionboard.Id}")"><span class="bi bi-info-circle"></span> Details</a>
+                    <a class="btn btn-sm btn-outline-danger" href="@($"discussionboards/delete?id={discussionboard.Id}")"><span class="bi bi-trash"></span> Delete</a>
+                </TemplateColumn>
+            </QuickGrid>
+        </div>
+    </div>
+</div>
+
+@code {
+    private FriendsWebApp.Models.AppDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

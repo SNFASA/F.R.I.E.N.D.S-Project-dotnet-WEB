@@ -1,0 +1,84 @@
+﻿@page "/"
+
+<PageTitle>Home - F.R.I.E.N.D.S App</PageTitle>
+
+<div class="container-fluid mt-4">
+    <div class="p-5 mb-4 bg-dark text-white rounded-3 shadow-lg text-center">
+        <div class="container-fluid py-3">
+            <h1 class="display-4 fw-bold mb-3">
+                <span class="text-danger">F.</span><span class="text-primary">R.</span><span class="text-warning">I.</span><span class="text-success">E.</span><span class="text-info">N.</span><span class="text-danger">D.</span><span class="text-primary">S.</span>
+                Community Hub
+            </h1>
+            <p class="col-md-8 mx-auto fs-4 text-light">
+                Welcome to your brand new central hub! Manage your profiles, share resources, plan events, track tasks, and discuss ideas all in one place.
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 bg-light text-center p-4 hover-card">
+                <div class="card-body">
+                    <h1 class="display-4 text-primary mb-3"><span class="bi bi-people-fill"></span></h1>
+                    <h3 class="card-title fw-bold">Profiles</h3>
+                    <p class="card-text text-muted">Manage all community members and user accounts.</p>
+                    <a href="/userprofiles" class="btn btn-outline-primary stretched-link fw-bold shadow-sm">Go to Profiles</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 bg-light text-center p-4 hover-card">
+                <div class="card-body">
+                    <h1 class="display-4 text-success mb-3"><span class="bi bi-folder-fill"></span></h1>
+                    <h3 class="card-title fw-bold">Resources</h3>
+                    <p class="card-text text-muted">Share and download important files and links.</p>
+                    <a href="/sharedresources" class="btn btn-outline-success stretched-link fw-bold shadow-sm">Go to Resources</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 bg-light text-center p-4 hover-card">
+                <div class="card-body">
+                    <h1 class="display-4 text-danger mb-3"><span class="bi bi-calendar-event-fill"></span></h1>
+                    <h3 class="card-title fw-bold">Events</h3>
+                    <p class="card-text text-muted">Plan, schedule, and join upcoming community events.</p>
+                    <a href="/communityevents" class="btn btn-outline-danger stretched-link fw-bold shadow-sm">Go to Events</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm border-0 bg-light text-center p-4 hover-card">
+                <div class="card-body">
+                    <h1 class="display-4 text-warning mb-3"><span class="bi bi-ui-checks"></span></h1>
+                    <h3 class="card-title fw-bold">Tasks</h3>
+                    <p class="card-text text-muted">Keep track of to-do lists and project progress.</p>
+                    <a href="/projecttasks" class="btn btn-outline-warning text-dark stretched-link fw-bold shadow-sm">Go to Tasks</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm border-0 bg-light text-center p-4 hover-card">
+                <div class="card-body">
+                    <h1 class="display-4 text-info mb-3"><span class="bi bi-chat-dots-fill"></span></h1>
+                    <h3 class="card-title fw-bold">Discussions</h3>
+                    <p class="card-text text-muted">Chat, share ideas, and connect with the community.</p>
+                    <a href="/discussionboards" class="btn btn-outline-info text-dark stretched-link fw-bold shadow-sm">Go to Discussions</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hover-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 25px rgba(0,0,0,0.15) !important;
+    }
+</style>

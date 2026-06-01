@@ -1,0 +1,53 @@
+@page "/projecttasks/create"
+@using Microsoft.EntityFrameworkCore
+@using FriendsWebApp.Models
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create Project Task</PageTitle>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-lg border-0 rounded-lg">
+            <div class="card-header bg-warning text-dark text-center py-3">
+                <h3 class="mb-0 fw-bold"><span class="bi bi-list-task me-2"></span> New Project Task</h3>
+            </div>
+            <div class="card-body p-4 bg-light">
+                <EditForm method="post" Model="ProjectTask" OnValidSubmit="AddProjectTask" FormName="create" Enhance>
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="text-danger" role="alert" />
+
+                    <div class="mb-3">
+                        <label for="taskname" class="form-label fw-bold text-secondary">Task Name</label>
+                        <InputText id="taskname" @bind-Value="ProjectTask.TaskName" class="form-control form-control-lg shadow-sm" placeholder="What needs to be done?" />
+                        <ValidationMessage For="() => ProjectTask.TaskName" class="text-danger" />
+                    </div>
+                    <div class="mb-4">
+                        <label for="status" class="form-label fw-bold text-secondary">Status</label>
+                        <InputText id="status" @bind-Value="ProjectTask.Status" class="form-control form-control-lg shadow-sm" placeholder="e.g. To Do, In Progress, Done" />
+                        <ValidationMessage For="() => ProjectTask.Status" class="text-danger" />
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg fw-bold shadow-sm"><span class="bi bi-plus-square-fill me-2"></span> Add Task</button>
+                    </div>
+                </EditForm>
+            </div>
+            <div class="card-footer text-center py-3 bg-white border-0">
+                <a href="/projecttasks" class="text-decoration-none text-muted"><span class="bi bi-arrow-left-circle me-1"></span> Back to List</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private ProjectTask ProjectTask { get; set; } = new();
+
+    private async Task AddProjectTask()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.ProjectTasks.Add(ProjectTask);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/projecttasks");
+    }
+}

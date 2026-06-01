@@ -1,0 +1,42 @@
+@page "/userprofiles"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using FriendsWebApp.Models
+
+@implements IAsyncDisposable
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+
+<PageTitle>User Profiles</PageTitle>
+
+<div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+        <h3 class="mb-0 fw-bold"><span class="bi bi-people-fill me-2"></span> User Profiles</h3>
+        <a class="btn btn-primary text-white fw-bold shadow-sm" href="userprofiles/create">
+            <span class="bi bi-plus-circle me-1"></span> New Profile
+        </a>
+    </div>
+    <div class="card-body p-4 bg-light">
+        <div class="table-responsive bg-white shadow-sm rounded-3 p-3">
+            <QuickGrid Class="table table-hover table-bordered mb-0" Items="context.UserProfiles">
+                <PropertyColumn Property="userprofile => userprofile.Name" Title="Name" />
+                <PropertyColumn Property="userprofile => userprofile.Email" Title="Email Address" />
+                <TemplateColumn Context="userprofile" Title="Actions">
+                    <a class="btn btn-sm btn-outline-primary me-1" href="@($"userprofiles/edit?id={userprofile.Id}")"><span class="bi bi-pencil-square"></span> Edit</a>
+                    <a class="btn btn-sm btn-outline-info me-1" href="@($"userprofiles/details?id={userprofile.Id}")"><span class="bi bi-info-circle"></span> Details</a>
+                    <a class="btn btn-sm btn-outline-danger" href="@($"userprofiles/delete?id={userprofile.Id}")"><span class="bi bi-trash"></span> Delete</a>
+                </TemplateColumn>
+            </QuickGrid>
+        </div>
+    </div>
+</div>
+
+@code {
+    private FriendsWebApp.Models.AppDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

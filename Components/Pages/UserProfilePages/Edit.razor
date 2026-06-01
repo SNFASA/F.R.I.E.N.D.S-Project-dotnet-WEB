@@ -1,0 +1,94 @@
+@page "/userprofiles/edit"
+@using Microsoft.EntityFrameworkCore
+@using FriendsWebApp.Models
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit Profile</PageTitle>
+
+@if (UserProfile is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h3 class="mb-0 fw-bold"><span class="bi bi-pencil-square me-2"></span> Edit Profile</h3>
+                </div>
+                <div class="card-body p-4 bg-light">
+                    <EditForm method="post" Model="UserProfile" OnValidSubmit="UpdateUserProfile" FormName="edit" Enhance>
+                        <DataAnnotationsValidator />
+                        <ValidationSummary role="alert" />
+                        <input type="hidden" name="UserProfile.Id" value="@UserProfile.Id" />
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-bold text-secondary">Name</label>
+                            <InputText id="name" @bind-Value="UserProfile.Name" class="form-control form-control-lg shadow-sm" />
+                            <ValidationMessage For="() => UserProfile.Name" class="text-danger" />
+                        </div>
+                        <div class="mb-4">
+                            <label for="email" class="form-label fw-bold text-secondary">Email Address</label>
+                            <InputText id="email" @bind-Value="UserProfile.Email" class="form-control form-control-lg shadow-sm" />
+                            <ValidationMessage For="() => UserProfile.Email" class="text-danger" />
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary text-white btn-lg fw-bold shadow-sm"><span class="bi bi-save-fill me-2"></span> Save Changes</button>
+                        </div>
+                    </EditForm>
+                </div>
+                <div class="card-footer text-center py-3 bg-white border-0">
+                    <a href="/userprofiles" class="text-decoration-none text-muted"><span class="bi bi-arrow-left-circle me-1"></span> Back to List</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private UserProfile? UserProfile { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        UserProfile ??= await context.UserProfiles.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (UserProfile is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task UpdateUserProfile()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(UserProfile!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!UserProfileExists(UserProfile!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else { throw; }
+        }
+
+        NavigationManager.NavigateTo("/userprofiles");
+    }
+
+    private bool UserProfileExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.UserProfiles.Any(e => e.Id == id);
+    }
+}

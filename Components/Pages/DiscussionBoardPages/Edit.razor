@@ -1,0 +1,94 @@
+@page "/discussionboards/edit"
+@using Microsoft.EntityFrameworkCore
+@using FriendsWebApp.Models
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit Discussion</PageTitle>
+
+@if (DiscussionBoard is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-info text-white text-center py-3">
+                    <h3 class="mb-0 fw-bold"><span class="bi bi-pencil-square me-2"></span> Edit Discussion</h3>
+                </div>
+                <div class="card-body p-4 bg-light">
+                    <EditForm method="post" Model="DiscussionBoard" OnValidSubmit="UpdateDiscussionBoard" FormName="edit" Enhance>
+                        <DataAnnotationsValidator />
+                        <ValidationSummary role="alert" />
+                        <input type="hidden" name="DiscussionBoard.Id" value="@DiscussionBoard.Id" />
+
+                        <div class="mb-3">
+                            <label for="topic" class="form-label fw-bold text-secondary">Topic</label>
+                            <InputText id="topic" @bind-Value="DiscussionBoard.Topic" class="form-control form-control-lg shadow-sm" />
+                            <ValidationMessage For="() => DiscussionBoard.Topic" class="text-danger" />
+                        </div>
+                        <div class="mb-4">
+                            <label for="message" class="form-label fw-bold text-secondary">Message</label>
+                            <InputText id="message" @bind-Value="DiscussionBoard.Message" class="form-control form-control-lg shadow-sm" />
+                            <ValidationMessage For="() => DiscussionBoard.Message" class="text-danger" />
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-info text-white btn-lg fw-bold shadow-sm"><span class="bi bi-save-fill me-2"></span> Save Changes</button>
+                        </div>
+                    </EditForm>
+                </div>
+                <div class="card-footer text-center py-3 bg-white border-0">
+                    <a href="/discussionboards" class="text-decoration-none text-muted"><span class="bi bi-arrow-left-circle me-1"></span> Back to List</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private DiscussionBoard? DiscussionBoard { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        DiscussionBoard ??= await context.DiscussionBoards.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (DiscussionBoard is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task UpdateDiscussionBoard()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(DiscussionBoard!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!DiscussionBoardExists(DiscussionBoard!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else { throw; }
+        }
+
+        NavigationManager.NavigateTo("/discussionboards");
+    }
+
+    private bool DiscussionBoardExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.DiscussionBoards.Any(e => e.Id == id);
+    }
+}

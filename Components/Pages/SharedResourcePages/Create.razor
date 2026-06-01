@@ -1,0 +1,53 @@
+@page "/sharedresources/create"
+@using Microsoft.EntityFrameworkCore
+@using FriendsWebApp.Models
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create Shared Resource</PageTitle>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-lg border-0 rounded-lg">
+            <div class="card-header bg-success text-white text-center py-3">
+                <h3 class="mb-0 fw-bold"><span class="bi bi-file-earmark-arrow-up-fill me-2"></span> Share a Resource</h3>
+            </div>
+            <div class="card-body p-4 bg-light">
+                <EditForm method="post" Model="SharedResource" OnValidSubmit="AddSharedResource" FormName="create" Enhance>
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="text-danger" role="alert" />
+
+                    <div class="mb-3">
+                        <label for="title" class="form-label fw-bold text-secondary">Resource Title</label>
+                        <InputText id="title" @bind-Value="SharedResource.Title" class="form-control form-control-lg shadow-sm" placeholder="e.g. .NET 10 Guide" />
+                        <ValidationMessage For="() => SharedResource.Title" class="text-danger" />
+                    </div>
+                    <div class="mb-4">
+                        <label for="filelink" class="form-label fw-bold text-secondary">File Link / URL</label>
+                        <InputText id="filelink" @bind-Value="SharedResource.FileLink" class="form-control form-control-lg shadow-sm" placeholder="https://..." />
+                        <ValidationMessage For="() => SharedResource.FileLink" class="text-danger" />
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg fw-bold shadow-sm"><span class="bi bi-cloud-upload-fill me-2"></span> Upload Resource</button>
+                    </div>
+                </EditForm>
+            </div>
+            <div class="card-footer text-center py-3 bg-white border-0">
+                <a href="/sharedresources" class="text-decoration-none text-muted"><span class="bi bi-arrow-left-circle me-1"></span> Back to List</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private SharedResource SharedResource { get; set; } = new();
+
+    private async Task AddSharedResource()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.SharedResources.Add(SharedResource);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/sharedresources");
+    }
+}

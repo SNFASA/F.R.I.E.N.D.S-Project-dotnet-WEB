@@ -1,0 +1,42 @@
+@page "/sharedresources"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using FriendsWebApp.Models
+
+@implements IAsyncDisposable
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+
+<PageTitle>Shared Resources</PageTitle>
+
+<div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+        <h3 class="mb-0 fw-bold"><span class="bi bi-folder-fill me-2"></span> Shared Resources</h3>
+        <a class="btn btn-success text-white fw-bold shadow-sm" href="sharedresources/create">
+            <span class="bi bi-plus-circle me-1"></span> Share Resource
+        </a>
+    </div>
+    <div class="card-body p-4 bg-light">
+        <div class="table-responsive bg-white shadow-sm rounded-3 p-3">
+            <QuickGrid Class="table table-hover table-bordered mb-0" Items="context.SharedResources">
+                <PropertyColumn Property="sharedresource => sharedresource.Title" Title="Resource Title" />
+                <PropertyColumn Property="sharedresource => sharedresource.FileLink" Title="File Link" />
+                <TemplateColumn Context="sharedresource" Title="Actions">
+                    <a class="btn btn-sm btn-outline-primary me-1" href="@($"sharedresources/edit?id={sharedresource.Id}")"><span class="bi bi-pencil-square"></span> Edit</a>
+                    <a class="btn btn-sm btn-outline-info me-1" href="@($"sharedresources/details?id={sharedresource.Id}")"><span class="bi bi-info-circle"></span> Details</a>
+                    <a class="btn btn-sm btn-outline-danger" href="@($"sharedresources/delete?id={sharedresource.Id}")"><span class="bi bi-trash"></span> Delete</a>
+                </TemplateColumn>
+            </QuickGrid>
+        </div>
+    </div>
+</div>
+
+@code {
+    private FriendsWebApp.Models.AppDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

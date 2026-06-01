@@ -1,0 +1,53 @@
+@page "/discussionboards/create"
+@using Microsoft.EntityFrameworkCore
+@using FriendsWebApp.Models
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create Discussion</PageTitle>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-lg border-0 rounded-lg">
+            <div class="card-header bg-info text-white text-center py-3">
+                <h3 class="mb-0 fw-bold"><span class="bi bi-chat-dots-fill me-2"></span> New Discussion Topic</h3>
+            </div>
+            <div class="card-body p-4 bg-light">
+                <EditForm method="post" Model="DiscussionBoard" OnValidSubmit="AddDiscussionBoard" FormName="create" Enhance>
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="text-danger" role="alert" />
+
+                    <div class="mb-3">
+                        <label for="topic" class="form-label fw-bold text-secondary">Topic</label>
+                        <InputText id="topic" @bind-Value="DiscussionBoard.Topic" class="form-control form-control-lg shadow-sm" placeholder="What do you want to talk about?" />
+                        <ValidationMessage For="() => DiscussionBoard.Topic" class="text-danger" />
+                    </div>
+                    <div class="mb-4">
+                        <label for="message" class="form-label fw-bold text-secondary">Message</label>
+                        <InputText id="message" @bind-Value="DiscussionBoard.Message" class="form-control form-control-lg shadow-sm" placeholder="Type your message here..." />
+                        <ValidationMessage For="() => DiscussionBoard.Message" class="text-danger" />
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-info text-white btn-lg fw-bold shadow-sm"><span class="bi bi-send-fill me-2"></span> Post Message</button>
+                    </div>
+                </EditForm>
+            </div>
+            <div class="card-footer text-center py-3 bg-white border-0">
+                <a href="/discussionboards" class="text-decoration-none text-muted"><span class="bi bi-arrow-left-circle me-1"></span> Back to List</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private DiscussionBoard DiscussionBoard { get; set; } = new();
+
+    private async Task AddDiscussionBoard()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.DiscussionBoards.Add(DiscussionBoard);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/discussionboards");
+    }
+}

@@ -1,0 +1,72 @@
+@page "/userprofiles/delete"
+@using Microsoft.EntityFrameworkCore
+@using FriendsWebApp.Models
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete Profile</PageTitle>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="alert alert-danger text-center shadow-sm" role="alert">
+            <h4 class="alert-heading fw-bold"><span class="bi bi-exclamation-triangle-fill me-2"></span> Are you sure?</h4>
+            <p class="mb-0">You are about to delete this user profile. This cannot be undone!</p>
+        </div>
+
+        @if (userprofile is null)
+        {
+            <p><em>Loading...</em></p>
+        }
+        else
+        {
+            <div class="card shadow-lg border-danger rounded-lg">
+                <div class="card-header bg-danger text-white text-center py-3">
+                    <h3 class="mb-0 fw-bold">Delete Profile</h3>
+                </div>
+                <div class="card-body p-4 bg-white">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-muted text-end">Name:</dt>
+                        <dd class="col-sm-8 fw-bold">@userprofile.Name</dd>
+                        <hr class="my-2" />
+                        <dt class="col-sm-4 text-muted text-end">Email Address:</dt>
+                        <dd class="col-sm-8">@userprofile.Email</dd>
+                    </dl>
+                </div>
+                <div class="card-footer text-center py-3 bg-light border-0">
+                    <EditForm method="post" Model="userprofile" OnValidSubmit="DeleteUserProfile" FormName="delete" Enhance>
+                        <button type="submit" class="btn btn-danger fw-bold px-4 me-2 shadow-sm" disabled="@(userprofile is null)">
+                            <span class="bi bi-trash-fill me-1"></span> Yes, Delete It
+                        </button>
+                        <a class="btn btn-outline-secondary fw-bold px-4 shadow-sm" href="/userprofiles">Cancel</a>
+                    </EditForm>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private UserProfile? userprofile;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        userprofile = await context.UserProfiles.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (userprofile is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task DeleteUserProfile()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.UserProfiles.Remove(userprofile!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/userprofiles");
+    }
+}

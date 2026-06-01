@@ -1,0 +1,94 @@
+@page "/projecttasks/edit"
+@using Microsoft.EntityFrameworkCore
+@using FriendsWebApp.Models
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit Task</PageTitle>
+
+@if (ProjectTask is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-warning text-dark text-center py-3">
+                    <h3 class="mb-0 fw-bold"><span class="bi bi-pencil-square me-2"></span> Edit Task</h3>
+                </div>
+                <div class="card-body p-4 bg-light">
+                    <EditForm method="post" Model="ProjectTask" OnValidSubmit="UpdateProjectTask" FormName="edit" Enhance>
+                        <DataAnnotationsValidator />
+                        <ValidationSummary role="alert" />
+                        <input type="hidden" name="ProjectTask.Id" value="@ProjectTask.Id" />
+
+                        <div class="mb-3">
+                            <label for="taskname" class="form-label fw-bold text-secondary">Task Name</label>
+                            <InputText id="taskname" @bind-Value="ProjectTask.TaskName" class="form-control form-control-lg shadow-sm" />
+                            <ValidationMessage For="() => ProjectTask.TaskName" class="text-danger" />
+                        </div>
+                        <div class="mb-4">
+                            <label for="status" class="form-label fw-bold text-secondary">Status</label>
+                            <InputText id="status" @bind-Value="ProjectTask.Status" class="form-control form-control-lg shadow-sm" placeholder="To Do, In Progress, or Done" />
+                            <ValidationMessage For="() => ProjectTask.Status" class="text-danger" />
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning text-dark btn-lg fw-bold shadow-sm"><span class="bi bi-save-fill me-2"></span> Save Changes</button>
+                        </div>
+                    </EditForm>
+                </div>
+                <div class="card-footer text-center py-3 bg-white border-0">
+                    <a href="/projecttasks" class="text-decoration-none text-muted"><span class="bi bi-arrow-left-circle me-1"></span> Back to List</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private ProjectTask? ProjectTask { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        ProjectTask ??= await context.ProjectTasks.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (ProjectTask is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task UpdateProjectTask()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(ProjectTask!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!ProjectTaskExists(ProjectTask!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else { throw; }
+        }
+
+        NavigationManager.NavigateTo("/projecttasks");
+    }
+
+    private bool ProjectTaskExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.ProjectTasks.Any(e => e.Id == id);
+    }
+}

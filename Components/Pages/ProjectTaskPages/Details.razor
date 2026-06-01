@@ -1,0 +1,57 @@
+@page "/projecttasks/details"
+@using Microsoft.EntityFrameworkCore
+@using FriendsWebApp.Models
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Task Details</PageTitle>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        @if (projecttask is null)
+        {
+            <p><em>Loading...</em></p>
+        }
+        else
+        {
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-warning text-dark text-center py-3">
+                    <h3 class="mb-0 fw-bold"><span class="bi bi-card-checklist me-2"></span> Task Details</h3>
+                </div>
+                <div class="card-body p-4 bg-white">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-muted text-end">Task Name:</dt>
+                        <dd class="col-sm-8 fw-bold fs-5 text-dark">@projecttask.TaskName</dd>
+                        <hr class="my-2" />
+                        <dt class="col-sm-4 text-muted text-end">Status:</dt>
+                        <dd class="col-sm-8 fs-5">
+                            <span class="badge bg-secondary">@projecttask.Status</span>
+                        </dd>
+                    </dl>
+                </div>
+                <div class="card-footer text-center py-3 bg-light border-0">
+                    <a class="btn btn-warning text-dark fw-bold px-4 me-2 shadow-sm" href="@($"/projecttasks/edit?id={projecttask.Id}")">Edit</a>
+                    <a class="btn btn-outline-secondary fw-bold px-4 shadow-sm" href="/projecttasks">Back to List</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private ProjectTask? projecttask;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        projecttask = await context.ProjectTasks.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (projecttask is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

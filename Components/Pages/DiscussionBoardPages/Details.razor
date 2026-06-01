@@ -1,0 +1,55 @@
+@page "/discussionboards/details"
+@using Microsoft.EntityFrameworkCore
+@using FriendsWebApp.Models
+@inject IDbContextFactory<FriendsWebApp.Models.AppDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Discussion Details</PageTitle>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        @if (discussionboard is null)
+        {
+            <p><em>Loading...</em></p>
+        }
+        else
+        {
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-info text-white text-center py-3">
+                    <h3 class="mb-0 fw-bold"><span class="bi bi-chat-left-text-fill me-2"></span> Discussion Details</h3>
+                </div>
+                <div class="card-body p-4 bg-white">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3 text-muted text-end">Topic:</dt>
+                        <dd class="col-sm-9 fw-bold fs-5 text-primary">@discussionboard.Topic</dd>
+                        <hr class="my-2" />
+                        <dt class="col-sm-3 text-muted text-end">Message:</dt>
+                        <dd class="col-sm-9 fs-5">@discussionboard.Message</dd>
+                    </dl>
+                </div>
+                <div class="card-footer text-center py-3 bg-light border-0">
+                    <a class="btn btn-info text-white fw-bold px-4 me-2 shadow-sm" href="@($"/discussionboards/edit?id={discussionboard.Id}")">Edit</a>
+                    <a class="btn btn-outline-secondary fw-bold px-4 shadow-sm" href="/discussionboards">Back to List</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private DiscussionBoard? discussionboard;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        discussionboard = await context.DiscussionBoards.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (discussionboard is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}
